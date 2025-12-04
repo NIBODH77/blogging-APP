@@ -1,0 +1,1010 @@
+Skip to content
+Open sidebar
+
+ChatGPT
+You said:
+Mujhe ek full blogging app chaiye jisme sb kuch ho ek dum advance level pr sb kuch kuch bhi na chute ek dum top class ui ke sath react native me sayh backend fast api me proper connectivity ke sath ho iska ek detail promt lkkho
+ChatGPT said:
+ठीक है — नीचे मैंने एक बहुत ही detailed, ready-to-use prompt बनाया है जिसे आप सीधे किसी डेवलपर, टीम, या AI को दे सकते हैं ताकि वो React Native frontend (top-class UI) + FastAPI backend वाला एक full-featured, advanced Blogging App बना दे — “kuch bhi na chhutey” वाला spec. पूरे spec में functional requirements, API contract examples, DB schema, security, infra, testing, UX/UI guidance, performance, offline sync, analytics, CI/CD, और acceptance criteria सब हैं.
+
+आप चाहें तो इसे 그대로 copy-paste कर दें — या छोटे हिस्सों में बांटकर टीम/AI को भेजें।
+
+Project Prompt — Advanced Blogging App
+Title: Premium Blogging App — React Native (mobile) + FastAPI (backend) — Production-ready
+
+Short summary:
+Ek full-featured blogging application jisme authoring, rich editor, media uploads, comments, reactions, bookmarks, search, discovery, notifications, analytics, multi-role access control, offline-first reading, content moderation, localization, and production-grade infra ho. Frontend React Native (clean, modern, mobile-first UI), backend FastAPI with PostgreSQL, Redis, object storage (S3 compatible), and scalable deployment (Docker/K8s). Proper API contracts, authentication (JWT + refresh), secure file uploads, rate-limiting, monitoring, tests and CI/CD included.
+
+High-level goals
+Top-class UI/UX (modern, smooth animations, responsive across phones + tablets, accessibility AA).
+
+Feature-complete: writing, editing (rich text + Markdown), scheduling, series, drafts, versioning, comments, moderation, search, tags, categories, follow system, notifications, analytics.
+
+Robust backend: FastAPI, async DB access, background jobs, queueing, caching, secure auth, input validation, rate-limits.
+
+Offline-first reading and seamless sync for drafts.
+
+Production-ready infra: Docker, tests, CI pipeline, logging, monitoring, autoscaling-ready.
+
+Tech stack (recommended)
+Frontend: React Native (TypeScript) + React Navigation + Reanimated + Gesture Handler + Expo (optional) or bare RN if native modules needed. Tailwind-style utility (twrnc) or styled-components for consistent design.
+
+Backend: FastAPI (Python, Type hints) + SQLAlchemy (or Tortoise ORM) + Alembic migrations.
+
+DB: PostgreSQL (primary), Redis (caching, session, rate-limits, pub/sub).
+
+Storage: S3-compatible (AWS S3, DigitalOcean Spaces, MinIO) for images/videos. Use presigned uploads.
+
+Search: Elasticsearch or Meilisearch (lightweight) for full-text search.
+
+Background jobs: Celery (with Redis/RabbitMQ) or RQ for jobs: send emails, generate thumbnails, process media, analytics aggregation.
+
+Auth tokens: JWT (access token short-lived) + Refresh tokens (rotating). OAuth2 option for social logins (Google, Apple, Facebook).
+
+Monitoring: Sentry (errors), Prometheus + Grafana (metrics).
+
+CI/CD: GitHub Actions (or GitLab CI). Deploy via Docker images to Kubernetes/Cloud Run/EC2 + managed DB.
+
+Tests: Pytest (backend), Jest + React Native Testing Library (frontend), Detox or Playwright for E2E.
+
+User roles & permissions
+Guest: read public posts, search, browse.
+
+Registered User: read, comment, react, bookmark, follow, receive notifications, save drafts locally.
+
+Author: create/edit/publish posts, manage drafts, schedule posts, view basic analytics for their posts.
+
+Moderator: flag review, content moderation (hide/delete comments/posts), ban users.
+
+Admin: full system access, user management, system settings, view global analytics.
+
+Core features (exhaustive)
+Account & Auth
+
+Email/password signup + verification email.
+
+Social login (Google, Apple).
+
+Password reset, change password.
+
+JWT + refresh tokens, device management (list active devices & revoke).
+
+Posts
+
+Rich editor: WYSIWYG + Markdown support, code blocks, headings, lists, tables, images, embeds (YouTube, tweets), citations.
+
+Auto-save drafts (local + server).
+
+Post metadata: title, subtitle, featured image, tags, category, series, reading time, canonical URL, slug generation.
+
+Scheduling & unpublishing.
+
+Version history & rollback.
+
+Series/collections.
+
+Post visibility: public, private, subscribers-only (if subscription planned).
+
+Media
+
+Image upload with client-side compression + cropping.
+
+Presigned S3 uploads.
+
+Automatic image resizing & thumbnails (background job).
+
+Video upload (optional): transcode & streaming-friendly variants.
+
+CDN integration recommended.
+
+Interactions
+
+Comments (nested), edit/delete own comments, upvote/downvote.
+
+Reactions (like, clap, heart).
+
+Bookmark / Save for later.
+
+Follow authors & categories.
+
+Share (deep links + system share sheet).
+
+Discovery
+
+Feed: personalized (following + recommended), trending, latest.
+
+Tag & category pages.
+
+Search: full-text search, filters (author, tag, date).
+
+Related posts (content-based).
+
+Notifications
+
+Real-time push (FCM / APNs) + in-app notifications.
+
+Notification types: new follower, comment/reply, post published by followed author, moderator messages.
+
+Moderation & Reporting
+
+Flag content, automated spam detection (rate-limit, profanity check), manual review queue.
+
+Moderator dashboard for actions.
+
+Analytics
+
+Pageviews, unique readers, read time, CTR, top posts, growth metrics (author-level & global).
+
+Exportable reports (CSV).
+
+Offline & Sync
+
+Offline reading cache for recently viewed posts.
+
+Drafts: local-first save + background sync when online.
+
+Settings & Preferences
+
+Theme (light/dark), font size, content density, language.
+
+Email preferences.
+
+Payment (optional)
+
+Stripe integration for subscriptions/premium content.
+
+Admin Panel
+
+User management, content moderation tools, system logs, maintenance tasks.
+
+Security & Compliance
+
+Rate limiting, input validation, secure headers, CORS config, GDPR privacy handling, data export/delete endpoints.
+
+API contract — Key endpoints (examples)
+Use OpenAPI/Swagger auto-generated by FastAPI. Below are representative endpoints with example request/response shapes.
+
+Auth
+POST /api/v1/auth/signup
+Request:
+
+{
+  "email": "user@example.com",
+  "password": "StrongP@ss123",
+  "display_name": "Nibodh"
+}
+Response: 201
+
+{ "message": "verification_sent" }
+POST /api/v1/auth/login
+Request:
+
+{ "email": "user@example.com", "password": "StrongP@ss123" }
+Response:
+
+{
+  "access_token": "<jwt>",
+  "token_type": "bearer",
+  "expires_in": 900,
+  "refresh_token": "<refresh-token-id>"
+}
+POST /api/v1/auth/refresh
+Request:
+
+{ "refresh_token": "<refresh-token>" }
+Response:
+
+{ "access_token": "<new-jwt>", "refresh_token": "<rotated-refresh-token>" }
+Posts
+GET /api/v1/posts?tag=react&sort=trending&page=1
+Response (paginated):
+
+{
+  "items": [
+    {
+      "id": 123,
+      "slug": "how-to-react-native",
+      "title": "How to React Native",
+      "excerpt": "...",
+      "featured_image": "https://cdn.example.com/...",
+      "author": { "id": 10, "name": "Nibodh", "avatar": "..." },
+      "tags": ["react-native","mobile"],
+      "reading_time": 6,
+      "published_at": "2025-11-28T09:00:00Z",
+      "stats": { "views": 1500, "claps": 120 }
+    }
+  ],
+  "page": 1,
+  "page_size": 10,
+  "total": 350
+}
+POST /api/v1/posts (create post — author only)
+Request (multipart if images, or JSON with content blocks):
+
+{
+  "title": "New Post",
+  "content_markdown": "# Heading\nSome text",
+  "tags": ["javascript","programming"],
+  "category_id": 5,
+  "status": "draft",  // draft, scheduled, published
+  "scheduled_at": null
+}
+Response: 201 → created post object.
+
+Media (presigned)
+POST /api/v1/media/presign
+Request:
+
+{ "filename": "hero.jpg", "content_type": "image/jpeg", "size": 234234 }
+Response:
+
+{
+  "upload_url": "https://s3...presign...",
+  "file_url": "https://cdn.example.com/uploads/hero.jpg",
+  "expires_in": 3600
+}
+Comments
+POST /api/v1/posts/{post_id}/comments
+Request:
+
+{ "parent_id": null, "content": "Great article!" }
+Response: comment object.
+
+Search
+GET /api/v1/search?q=react+native&filters={"tags":["react-native"]}
+Response: search hits with highlights.
+
+Admin
+GET /api/v1/admin/reports → list flagged posts/comments.
+
+Database schema (concise)
+Tables (main):
+
+users: id, email, password_hash, display_name, bio, avatar_url, role, created_at, last_login, is_active, settings(jsonb)
+
+posts: id, author_id, title, slug, content_markdown, content_html, excerpt, featured_image, status, scheduled_at, published_at, reading_time, views_count, stats(jsonb), created_at, updated_at
+
+post_versions: id, post_id, author_id, content_markdown, created_at, diff_meta
+
+tags: id, name, slug
+
+post_tags: post_id, tag_id
+
+categories: id, name, slug
+
+comments: id, post_id, author_id, parent_id, content, status, created_at, updated_at
+
+follows: follower_id, target_user_id, created_at
+
+bookmarks: user_id, post_id, created_at
+
+reactions: id, user_id, post_id, reaction_type
+
+notifications: id, user_id, type, payload(jsonb), read, created_at
+
+auth_refresh_tokens: id, user_id, token_hash, revoked, created_at, expires_at
+
+media: id, user_id, url, mime_type, variants(jsonb), created_at
+
+analytics_events: id, post_id, user_id (nullable), event_type, meta(jsonb), created_at
+
+Indexes: full-text on posts(content_markdown, title), tags slug, posts.slug unique, users.email unique.
+
+Frontend app structure (React Native) — suggested
+/src
+  /api         // API client wrappers (axios/fetch with interceptors)
+  /screens     // Home, PostDetail, Editor, Profile, Settings, Auth
+  /components  // Shared UI components (Card, Avatar, Editor, ImageUploader)
+  /hooks       // useAuth, useOfflineDraft, useInfiniteScroll
+  /store       // redux/toolkit or react-query setup
+  /navigation  // stack & tab navigators
+  /utils       // helpers (slugify, time, readtime)
+  /styles      // design tokens, spacing, fonts
+  /services    // push notifications, analytics
+Key UI screens & components
+Splash / Onboarding
+
+Auth screens (signup/login/verify)
+
+Home feed (tabs: For You, Trending, Latest)
+
+Post detail (rich content, author card, reactions, comments)
+
+Editor screen (rich editor, insert media, formatting toolbar, preview)
+
+Author profile (bio, posts, followers)
+
+Notifications center
+
+Search screen (with suggestions + filters)
+
+Compose modal + scheduling modal
+
+Admin / Moderator screens (hidden behind role)
+
+Settings & preferences
+
+Design system
+Typography scale, spacing scale, color tokens (light/dark), accessible contrast.
+
+Reusable atoms: Button, Input, Modal, Toast, Card, Avatar, Tag, Chip.
+
+Animations: subtle parallax on header, micro-interactions for likes/claps (use Reanimated).
+
+Accessibility: talkback labels, focus order, large font support, high-contrast theme.
+
+Offline & Sync behavior
+Use react-query / Redux-Persist or WatermelonDB for offline storage.
+
+Reader cache: store last N viewed posts & images for offline read.
+
+Drafts: local-first save on device; queue to upload when online (handle merge conflicts—server returns conflict metadata and client allows manual merge or replace).
+
+Background sync: use background tasks (Headless JS / Expo TaskManager) to push drafts or fetch notifications.
+
+Security practices
+Enforce strong password policies; store hashed passwords (bcrypt/argon2).
+
+Use HTTPS only.
+
+Sanitize/escape HTML output; store content as Markdown and render to sanitized HTML on server (Bleach or equivalent).
+
+Rate-limit endpoints (IP + user): e.g., 100 req/min for authenticated, 20 req/min for guest.
+
+Validate all input with Pydantic schemas.
+
+Rotate refresh tokens and store token fingerprints server-side.
+
+CORS whitelisting.
+
+CSP headers for web.
+
+Use signed presigned uploads; verify MIME & file size on server side; scan for viruses if possible.
+
+Performance & caching
+Use Redis for caching hot posts & computed feed.
+
+CDN for media assets & thumbnails.
+
+DB optimization: connection pooling, proper indexes, and read replicas for scale.
+
+Use background workers for expensive tasks (thumbnailing, search indexing).
+
+Pagination: cursor-based for infinite feeds.
+
+Observability & logging
+Structured logs (JSON) with request IDs.
+
+Sentry for exceptions.
+
+Prometheus metrics: request latency, error rate, DB pool usage, queue length.
+
+Alerts for high error rates/queue backlogs.
+
+Testing
+Backend: unit tests (Pytest), integration tests with test DB, contract tests for critical APIs, coverage gating.
+
+Frontend: unit tests for components, snapshot tests, E2E tests (Detox or Playwright) for flows: signup, create post, comment, offline draft sync.
+
+Include test cases for security (auth flows, token expiry, refresh), rate-limits, file upload size, malformed inputs.
+
+CI/CD & Infra (deliverables)
+Dockerfile for backend and frontend.
+
+docker-compose for local dev (postgres, redis, minio, meilisearch).
+
+GitHub Actions: lint, tests, build, push image to registry.
+
+Deployment manifest: Kubernetes manifests / Helm chart or Terraform for infra.
+
+Staging & production envs, environment variable handling (Vault recommended).
+
+Database migrations via Alembic and migration policy.
+
+Deliverables (per release)
+Working REST + WebSocket APIs with OpenAPI docs.
+
+React Native app (Android + iOS builds) with all screens & components.
+
+Admin web UI (optional lightweight) for moderation and metrics.
+
+DB schema + migration scripts.
+
+Docker compose for local dev.
+
+CI pipeline and deployment manifests.
+
+Test suites and coverage reports.
+
+README + architecture doc + runbook for common ops tasks.
+
+Example acceptance criteria (can use as tickets)
+AC1: User can signup, verify email, login and refresh tokens; token rotation implemented.
+
+AC2: Author can compose rich text, insert image via presigned upload, save draft, and publish. Published post visible to feed and searchable.
+
+AC3: Comments are nested (3 levels) and moderators can hide comments.
+
+AC4: Offline reading works for last 20 viewed posts; drafts saved locally will sync when back online without data loss.
+
+AC5: Push notifications delivered via FCM/APNs when a followed author publishes.
+
+AC6: System has end-to-end tests for signup, publish, comment, and search flows.
+
+Example OpenAPI snippet (for automated generation)
+openapi: 3.0.1
+info:
+  title: Blogging App API
+  version: 1.0.0
+paths:
+  /api/v1/auth/login:
+    post:
+      summary: Login
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      responses:
+        '200':
+          description: successful login
+components:
+  schemas:
+    LoginRequest:
+      type: object
+      properties:
+        email:
+          type: string
+        password:
+          type: string
+      required: [email, password]
+Implementation notes & developer tips
+Editor: consider using TipTap (rich editor) or Slate on web; for RN, use a webview editor or implement block-based editor (recommended for complex features).
+
+Search: Meilisearch gives great developer DX and fast relevance out-of-the-box; use to start, scale to Elasticsearch if needed.
+
+Image optimization: generate multiple sizes and use srcset like behavior in-app.
+
+Realtime: use WebSocket or Server-Sent Events for live comments/notifications. FastAPI + WebSockets works fine.
+
+Localization: architecture should support i18n (EN + Hindi as example). Store translations in i18n files and provide content-language headers.
+
+Project roadmap (milestones, not time estimates)
+MVP backend APIs (auth, posts, media presign, comments) + local dev env (docker-compose).
+
+Basic RN app (feed, view post, login, editor basic).
+
+Advanced features: offline drafts, scheduling, versioning, search.
+
+Moderation & admin panel.
+
+Analytics, push notifications, production infra & CI/CD.
+
+Hardening: tests, monitoring, performance tuning.
+
+What to include with your assignment to the developer/AI
+Repository skeleton or choose mono-repo layout for frontend & backend.
+
+Env file template (.env.example) with all required variables (DB, Redis, S3, JWT secrets, OAuth).
+
+Design tokens / Figma link (if you want a specific UI). If no Figma, request a design system: colors, spacing, typography.
+
+Priority list: mark which features are must-have for MVP vs later.
+
+Ready-to-use short instruction for AI/developer (copy-paste)
+Build a production-ready Blogging App with React Native (TypeScript) frontend and FastAPI backend. Implement full auth (JWT+refresh), presigned S3 media uploads, rich editor (WYSIWYG + Markdown), offline drafts with sync, comments, reactions, bookmarks, follow system, search (Meilisearch/Elasticsearch), notifications (FCM/APNs), moderator/admin tools, analytics, rate-limiting, background workers, and CI/CD. Provide Docker-based local dev, OpenAPI docs, test coverage, and deployment manifests. Follow the detailed spec in the project prompt (use DB schema, API examples, and acceptance criteria). Prioritize security, accessibility, performance, and monitoring.
+
+Agar chaho to main is prompt ko aur bhi zyada granular bana sakta hoon — jaise:
+
+Full OpenAPI file ready, ya
+
+Detailed React Native component list with props & types, ya
+
+Complete Alembic migration SQL + sample seed data, ya
+
+GitHub Actions CI workflow file ready-to-run.
+
+Kaunsa part chahiye pehle? Main turant woh generate kar dunga.
+
+You said:
+Ha promt ko aur granular banao in text form
+ChatGPT said:
+Below is a highly-granular, extremely detailed text prompt you can give to an AI to generate a full advanced blogging app built in React Native + FastAPI, with enterprise-level architecture, features, UI/UX standards, security, and documentation.
+
+Copy–paste as is (or modify) when you want the system to generate code, project, or UI.
+
+✨ ULTRA-GRANULAR PROMPT FOR ADVANCED BLOGGING APP
+(React Native Frontend + FastAPI Backend)
+
+Goal: Build a fully-functional, production-grade, scalable blogging application with cutting-edge UI/UX, high performance backend, modular architecture, and real-time features.
+
+1. 📱 TECHNOLOGY STACK
+React Native (Frontend)
+React Native (latest)
+
+TypeScript
+
+React Navigation v6
+
+Redux Toolkit + RTK Query
+
+Axios / Fetch
+
+Async Storage + Secure Storage
+
+Formik + Yup
+
+Rich Text Editor (quill/similar)
+
+Image Picker + Crop
+
+React Native Fast Image
+
+Socket.io client
+
+WebView for article preview
+
+Dark/Light theme switching
+
+FastAPI (Backend)
+FastAPI
+
+PostgreSQL
+
+SQLAlchemy ORM
+
+Alembic Migrations
+
+Pydantic Schemas
+
+JWT Auth (access + refresh)
+
+OAuth2
+
+Celery + Redis for async tasks
+
+S3 compatible blob storage
+
+Socket.io server
+
+Swagger docs
+
+DevOps
+Docker + Docker Compose
+
+CI/CD pipeline
+
+Nginx reverse proxy
+
+Cloud deployment (AWS/Render/VPS)
+
+2. 🧱 ARCHITECTURE REQUIREMENTS
+Frontend architecture
+Feature-based folder structure
+
+Clean separation of screens, components, services
+
+Strict type-safety
+
+API layer with caching + invalidation
+
+Offline support
+
+Optimistic updates
+
+Backend architecture
+Modular, scalable
+
+Separate services for:
+
+User
+
+Auth
+
+Post
+
+Category
+
+Comments
+
+Notifications
+
+Media
+
+Analytics
+
+Database migrations
+
+Dependency injection
+
+Global exception handlers
+
+Background processing
+
+Rate limiting
+
+Logging + Monitoring
+
+3. 👤 USER FEATURES (COMPLETE)
+Authentication
+Signup with email + username
+
+Login with password
+
+Google + Apple login
+
+2-Factor authentication (optional)
+
+Forgot/reset password
+
+Captcha on signup
+
+Profile
+View + edit profile
+
+Upload profile photo
+
+Bio, social links
+
+Follow/unfollow users
+
+View followers & following
+
+4. 📝 BLOG FEATURES (COMPLETE)
+Create Post
+Rich text editor
+
+Formatting: bold, italic, underline, code
+
+Upload images
+
+Add tags
+
+Add categories
+
+SEO meta description
+
+Save draft
+
+Schedule post
+
+Preview post
+
+Post Listing
+Infinite scroll
+
+Filters:
+
+Recent
+
+Trending
+
+Top
+
+Most commented
+
+Most liked
+
+Search by text
+
+Filter by category
+
+Filter by tags
+
+Post Interaction
+Like/unlike
+
+Save bookmark
+
+Share
+
+Report content
+
+Reading time estimation
+
+5. 💬 COMMENTS MODULE
+Nested comments
+
+Edit & delete
+
+Like comments
+
+Comment count
+
+Real-time comment updates (websocket)
+
+6. 🔔 NOTIFICATION SYSTEM
+Push notifications (mobile)
+
+In-app notifications
+
+Types:
+
+New follower
+
+Post liked
+
+Comment added
+
+Reply to comment
+
+Read/unread states
+
+WebSocket real-time updates
+
+7. 👑 ADMIN PANEL (OPTIONAL)
+Manage users
+
+Manage posts
+
+Approve flagged content
+
+Analytics dashboard
+
+Admin roles & permissions
+
+8. 🖼️ MEDIA HANDLING
+Image upload with compression
+
+S3/cloud storage
+
+Progressive images
+
+Author image gallery
+
+Auto delete unused images
+
+9. 🧾 ANALYTICS & STATS
+For authors:
+
+Views per post
+
+Likes per post
+
+Comments per post
+
+Reader demographics
+
+For readers:
+
+Reading progress bar
+
+View time tracking
+
+Personalized feed
+
+10. 📊 FEED ALGORITHM
+Personalized feed based on:
+
+Likes
+
+Search history
+
+Interests
+
+Following list
+
+Trending score
+
+Trending score formula:
+
+trending = (likes * 2) + comments + views / time
+11. 🔒 SECURITY REQUIREMENTS
+JWT access + refresh tokens
+
+Role-based access control
+
+Rate limiting
+
+Request validation
+
+Strong hashing
+
+CSRF protection
+
+XSS filtering
+
+Content moderation
+
+Audit logs
+
+12. ♻️ PERFORMANCE REQUIREMENTS
+Frontend:
+
+Optimized image loading
+
+Lazy loading
+
+Memoization
+
+Offline caching
+
+Backend:
+
+Database indexing
+
+Query optimization
+
+Caching layer (Redis)
+
+Background tasks
+
+Compression middleware
+
+Pagination everywhere
+
+13. 🎨 UI/UX REQUIREMENTS
+Modern, premium UI
+
+Material/Neumorphic style
+
+Smooth animations
+
+Skeleton loaders
+
+Responsive design
+
+Accessibility
+
+Dark/Light mode
+
+Typography scale system
+
+Brand-color system
+
+Screens:
+
+Splash Screen
+
+Onboarding
+
+Login/Register
+
+Home feed
+
+Post detail
+
+Create post
+
+Profile
+
+Saved posts
+
+Notifications
+
+Search
+
+Settings
+
+14. 🌐 CONNECTIVITY
+Backend API base URL from env
+
+Auto-token refresh
+
+Global error handler
+
+Retry on network failure
+
+Offline queue of actions
+
+15. 🧪 TESTING REQUIREMENTS
+Frontend:
+
+Unit tests (Jest)
+
+Integration tests
+
+Backend:
+
+Pytest
+
+Test DB
+
+CI pipeline
+
+16. 📦 OUTPUT REQUIREMENTS
+Deliver:
+
+Complete frontend source code
+
+Complete backend source code
+
+Folder structure
+
+ERD diagram
+
+API documentation (Swagger)
+
+Postman collection
+
+Docker compose file
+
+Deployment scripts
+
+README with setup steps
+
+Demo data
+
+17. 🧭 DEVELOPMENT ROADMAP
+Phase 1: Auth + basic CRUD
+
+Phase 2: Comments + likes
+
+Phase 3: Uploads + notifications
+
+Phase 4: Analytics + feed algorithm
+
+Phase 5: Optimization + testing
+
+Phase 6: Deployment
+
+18. 📌 ACCEPTANCE CRITERIA
+Runs locally with docker-compose
+
+Mobile app builds successfully
+
+API documented
+
+Real-time features working
+
+No critical security flaws
+
+Smooth UI on low-end devices
+
+19. ✨ OPTIONAL ADVANCED FEATURES
+AI text suggestions
+
+AI image generation
+
+Monetization system
+
+Premium subscriptions
+
+Paywalled articles
+
+Referral system
+
+Multi-language support
+
+🧾 FINAL INSTRUCTION
+Generate a complete solution based on all requirements above, including database models, API routes, frontend components, UI screens, state management logic, documentation, and deployment scripts.
+Output must be structured, readable, and production-ready.
+
+✔️ NOTES
+This prompt is designed so you can run it in chunks like:
+
+"Generate database models"
+
+"Generate UI screens"
+
+"Generate API endpoints"
+
+Or run fully.
+
+❤️ Done
+If you want, I can also generate:
+
+Full UI design files (Figma)
+
+Complete ER diagram
+
+Ready-to-deploy code folders
+
+APK build
+
+Web dashboard UI
+
+SaaS pricing system
+
+Just tell me:
+“Now generate the full code for backend”
+or
+“Generate UI screens for home page”
+
+Happy building!
+
+
+
+
+No file chosenNo file chosen
+ChatGPT can make mistakes. Check important info. See Cookie Preferences.
