@@ -18,9 +18,10 @@ interface PostCardProps {
   category?: string;
   likes: number;
   comments: number;
+  userReacted?: boolean;
 }
 
-export function PostCard({ id, title, excerpt, author, publishedAt, readTime, image, category, likes, comments }: PostCardProps) {
+export function PostCard({ id, title, excerpt, author, publishedAt, readTime, image, category, likes, comments, userReacted }: PostCardProps) {
   return (
     <div className="group relative border-b border-border/50 last:border-0 py-8 px-4 md:px-0 hover:bg-muted/30 transition-colors -mx-4 md:mx-0 md:rounded-xl">
       <div className="flex flex-col md:flex-row gap-6">
@@ -58,8 +59,8 @@ export function PostCard({ id, title, excerpt, author, publishedAt, readTime, im
           <div className="flex items-center justify-between pt-2">
              <div className="flex items-center gap-4 text-muted-foreground">
                 <span className="text-xs">{readTime} min read</span>
-                <div className="flex items-center gap-1 hover:text-primary transition-colors cursor-pointer">
-                    <Heart className="w-4 h-4" />
+                <div className={`flex items-center gap-1 hover:text-primary transition-colors cursor-pointer ${userReacted ? "text-red-500" : ""}`}>
+                    <Heart className={`w-4 h-4 ${userReacted ? "fill-current" : ""}`} />
                     <span className="text-xs">{likes}</span>
                 </div>
                 <div className="flex items-center gap-1 hover:text-primary transition-colors cursor-pointer">

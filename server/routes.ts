@@ -78,7 +78,7 @@ export async function registerRoutes(
       const token = generateToken(user.id);
 
       // Update last login
-      await storage.updateUser(user.id, { lastLogin: new Date() });
+      await storage.updateUser(user.id, { lastLogin: new Date() } as any);
 
       // Return user without password
       const { password: _, ...userWithoutPassword } = user;

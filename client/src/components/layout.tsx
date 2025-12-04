@@ -1,13 +1,18 @@
 import { Link, useLocation } from "wouter";
-import { Home, Edit3, User, Bell, Search, Menu, X } from "lucide-react";
-import { useState } from "react";
+import { Home, Edit3, User, Bell, Search, LogOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import avatarImage from "@assets/generated_images/professional_writer_portrait.png";
+import { useAuth } from "@/hooks/use-auth";
 
 export function Layout({ children }: { children: React.ReactNode }) {
-  const [location] = useLocation();
+  const [location, setLocation] = useLocation();
+  const { user, isAuthenticated, logout } = useAuth();
+
+  if (!isAuthenticated) {
+    setLocation("/auth");
+    return null;
+  }
 
   const NavItem = ({ href, icon: Icon, label, active }: { href: string; icon: any; label: string; active?: boolean }) => (
     <Link href={href}>
@@ -38,17 +43,21 @@ export function Layout({ children }: { children: React.ReactNode }) {
           <NavItem href="/profile" icon={User} label="Profile" active={location === "/profile"} />
         </nav>
 
-        <div className="mt-auto pt-6 border-t border-border px-4">
+        <div className="mt-auto pt-6 border-t border-border px-4 space-y-2">
           <div className="flex items-center gap-3">
             <Avatar className="w-9 h-9">
-              <AvatarImage src={avatarImage} />
-              <AvatarFallback>JD</AvatarFallback>
+              <AvatarImage src={user?.avatarUrl || undefined} />
+              <AvatarFallback>{user?.displayName?.substring(0, 2).toUpperCase()}</AvatarFallback>
             </Avatar>
-            <div className="flex flex-col">
-              <span className="text-sm font-medium">Jane Doe</span>
-              <span className="text-xs text-muted-foreground">@janedoe</span>
+            <div className="flex flex-col flex-1">
+              <span className="text-sm font-medium">{user?.displayName}</span>
+              <span className="text-xs text-muted-foreground">@{user?.username}</span>
             </div>
           </div>
+          <Button variant="ghost" size="sm" onClick={logout} className="w-full justify-start text-muted-foreground">
+            <LogOut className="w-4 h-4 mr-2" />
+            Logout
+          </Button>
         </div>
       </aside>
 
@@ -65,8 +74,8 @@ export function Layout({ children }: { children: React.ReactNode }) {
               <SheetTrigger asChild>
                 <Button variant="ghost" size="icon" className="rounded-full">
                   <Avatar className="w-7 h-7">
-                    <AvatarImage src={avatarImage} />
-                    <AvatarFallback>JD</AvatarFallback>
+                    <AvatarImage src={user?.avatarUrl || undefined} />
+                    <AvatarFallback>{user?.displayName?.substring(0, 2).toUpperCase()}</AvatarFallback>
                   </Avatar>
                 </Button>
               </SheetTrigger>
@@ -75,7 +84,9 @@ export function Layout({ children }: { children: React.ReactNode }) {
                     <nav className="space-y-4">
                       <Link href="/"><span className="text-lg font-medium block py-2">Home</span></Link>
                       <Link href="/profile"><span className="text-lg font-medium block py-2">Profile</span></Link>
-                      <Link href="/settings"><span className="text-lg font-medium block py-2">Settings</span></Link>
+                      <Button variant="ghost" onClick={logout} className="text-lg font-medium block py-2 w-full justify-start px-0">
+                        Logout
+                      </Button>
                     </nav>
                  </div>
               </SheetContent>
