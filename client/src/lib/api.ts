@@ -154,6 +154,7 @@ class ApiClient {
     category?: string;
     tags?: string[];
     slug?: string;
+    readingTime?: number;
   }) {
     return this.request<Post>("/posts", {
       method: "POST",

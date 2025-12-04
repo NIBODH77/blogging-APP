@@ -7,10 +7,18 @@ import { useAuth } from "@/hooks/use-auth";
 
 export function Layout({ children }: { children: React.ReactNode }) {
   const [location, setLocation] = useLocation();
-  const { user, isAuthenticated, logout } = useAuth();
+  const { user, isAuthenticated, logout, loading } = useAuth();
+
+  if (loading) {
+    return <div className="min-h-screen flex items-center justify-center"><div className="text-muted-foreground">Loading...</div></div>;
+  }
+
+  if (!isAuthenticated && location !== "/auth") {
+    setLocation("/auth");
+    return null;
+  }
 
   if (!isAuthenticated) {
-    setLocation("/auth");
     return null;
   }
 

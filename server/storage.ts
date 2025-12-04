@@ -1,6 +1,7 @@
 import { eq, desc, and, sql, or } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/neon-serverless";
-import { Pool } from "@neondatabase/serverless";
+import { Pool, neonConfig } from "@neondatabase/serverless";
+import ws from "ws";
 import * as schema from "@shared/schema";
 import type {
   User,
@@ -16,6 +17,9 @@ import type {
   Follow,
   InsertFollow,
 } from "@shared/schema";
+
+// Configure WebSocket for Neon in Node.js environment
+neonConfig.webSocketConstructor = ws;
 
 const pool = new Pool({ connectionString: process.env.DATABASE_URL });
 const db = drizzle(pool, { schema });
