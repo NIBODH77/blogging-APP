@@ -10,6 +10,9 @@ export interface User {
   displayName: string;
   username: string;
   bio?: string | null;
+  headline?: string | null;
+  credentials?: string | null;
+  expertiseAreas?: string[] | null;
   avatarUrl?: string | null;
   location?: string | null;
   website?: string | null;
@@ -17,52 +20,86 @@ export interface User {
   isActive: boolean;
   createdAt: string;
   lastLogin?: string | null;
+  followersCount?: number;
+  followingCount?: number;
+  isFollowing?: boolean;
 }
 
-export interface Post {
+export interface Space {
+  id: string;
+  ownerId: string;
+  name: string;
+  slug: string;
+  description?: string | null;
+  iconUrl?: string | null;
+  coverUrl?: string | null;
+  visibility: string;
+  membersCount: number;
+  createdAt: string;
+  owner?: User;
+  isMember?: boolean;
+}
+
+export interface Topic {
+  id: string;
+  name: string;
+  slug: string;
+  description?: string | null;
+  iconUrl?: string | null;
+  followersCount: number;
+  questionsCount: number;
+  createdAt: string;
+  isFollowing?: boolean;
+}
+
+export interface Question {
   id: string;
   authorId: string;
+  spaceId?: string | null;
   title: string;
   slug: string;
-  content: string;
-  excerpt?: string | null;
-  featuredImage?: string | null;
+  body?: string | null;
   status: string;
-  category?: string | null;
-  tags?: string[] | null;
-  readingTime?: number | null;
   viewsCount: number;
+  answersCount: number;
+  upvotesCount: number;
+  downvotesCount: number;
+  followersCount: number;
+  createdAt: string;
   publishedAt?: string | null;
+  author?: User;
+  topics?: Topic[];
+  space?: Space | null;
+  userVote?: string | null;
+  isFollowing?: boolean;
+}
+
+export interface Answer {
+  id: string;
+  questionId: string;
+  authorId: string;
+  body: string;
+  isDraft: boolean;
+  upvotesCount: number;
+  downvotesCount: number;
+  commentsCount: number;
   createdAt: string;
   updatedAt: string;
-  author?: {
-    id: string;
-    displayName: string;
-    username: string;
-    avatarUrl?: string | null;
-    bio?: string | null;
-  };
-  likes: number;
-  comments: number;
-  userReacted?: boolean;
-  isBookmarked?: boolean;
+  publishedAt?: string | null;
+  author?: User;
+  userVote?: string | null;
 }
 
 export interface Comment {
   id: string;
-  postId: string;
+  answerId: string;
   authorId: string;
   parentId?: string | null;
-  content: string;
-  status: string;
+  body: string;
+  upvotesCount: number;
   createdAt: string;
   updatedAt: string;
-  author?: {
-    id: string;
-    displayName: string;
-    username: string;
-    avatarUrl?: string | null;
-  };
+  author?: User;
 }
 
 class ApiClient {
@@ -131,83 +168,181 @@ class ApiClient {
     return this.request<User>("/auth/me");
   }
 
-  // Posts
-  async getPosts(params?: { status?: string; authorId?: string; limit?: number }) {
+  // Spaces
+  async getSpaces(params?: { limit?: number }) {
     const query = new URLSearchParams();
-    if (params?.status) query.append("status", params.status);
-    if (params?.authorId) query.append("authorId", params.authorId);
     if (params?.limit) query.append("limit", params.limit.toString());
-    
-    return this.request<Post[]>(`/posts?${query.toString()}`);
+    return this.request<Space[]>(`/spaces?${query.toString()}`);
   }
 
-  async getPost(id: string) {
-    return this.request<Post>(`/posts/${id}`);
+  async getSpace(slug: string) {
+    return this.request<Space>(`/spaces/${slug}`);
   }
 
-  async createPost(data: {
-    title: string;
-    content: string;
-    excerpt?: string;
-    featuredImage?: string;
-    status?: string;
-    category?: string;
-    tags?: string[];
-    slug?: string;
-    readingTime?: number;
-  }) {
-    return this.request<Post>("/posts", {
+  async createSpace(data: { name: string; description?: string }) {
+    return this.request<Space>("/spaces", {
       method: "POST",
       body: JSON.stringify(data),
     });
   }
 
-  async updatePost(id: string, data: Partial<Post>) {
-    return this.request<Post>(`/posts/${id}`, {
+  async joinSpace(id: string) {
+    return this.request<{ joined: boolean }>(`/spaces/${id}/join`, {
+      method: "POST",
+    });
+  }
+
+  async leaveSpace(id: string) {
+    return this.request<{ left: boolean }>(`/spaces/${id}/leave`, {
+      method: "POST",
+    });
+  }
+
+  // Topics
+  async getTopics(params?: { limit?: number }) {
+    const query = new URLSearchParams();
+    if (params?.limit) query.append("limit", params.limit.toString());
+    return this.request<Topic[]>(`/topics?${query.toString()}`);
+  }
+
+  async getTopic(slug: string) {
+    return this.request<Topic>(`/topics/${slug}`);
+  }
+
+  async createTopic(data: { name: string; description?: string }) {
+    return this.request<Topic>("/topics", {
+      method: "POST",
+      body: JSON.stringify(data),
+    });
+  }
+
+  async toggleTopicFollow(id: string) {
+    return this.request<{ following: boolean }>(`/topics/${id}/follow`, {
+      method: "POST",
+    });
+  }
+
+  // Questions
+  async getQuestions(params?: { spaceId?: string; topicId?: string; authorId?: string; limit?: number }) {
+    const query = new URLSearchParams();
+    if (params?.spaceId) query.append("spaceId", params.spaceId);
+    if (params?.topicId) query.append("topicId", params.topicId);
+    if (params?.authorId) query.append("authorId", params.authorId);
+    if (params?.limit) query.append("limit", params.limit.toString());
+    return this.request<Question[]>(`/questions?${query.toString()}`);
+  }
+
+  async getFeed(params?: { limit?: number }) {
+    const query = new URLSearchParams();
+    if (params?.limit) query.append("limit", params.limit.toString());
+    return this.request<Question[]>(`/feed?${query.toString()}`);
+  }
+
+  async getQuestion(slug: string) {
+    return this.request<Question>(`/questions/${slug}`);
+  }
+
+  async createQuestion(data: { title: string; body?: string; spaceId?: string; topicIds?: string[] }) {
+    return this.request<Question>("/questions", {
+      method: "POST",
+      body: JSON.stringify(data),
+    });
+  }
+
+  async updateQuestion(id: string, data: Partial<Question>) {
+    return this.request<Question>(`/questions/${id}`, {
       method: "PATCH",
       body: JSON.stringify(data),
     });
   }
 
-  async deletePost(id: string) {
-    return this.request<void>(`/posts/${id}`, {
+  async deleteQuestion(id: string) {
+    return this.request<void>(`/questions/${id}`, {
       method: "DELETE",
     });
   }
 
-  // Reactions
-  async toggleReaction(postId: string) {
-    return this.request<{ reacted: boolean }>(`/posts/${postId}/react`, {
+  async voteQuestion(id: string, voteType: "up" | "down") {
+    return this.request<{ voted: boolean; voteType: string | null }>(`/questions/${id}/vote`, {
+      method: "POST",
+      body: JSON.stringify({ voteType }),
+    });
+  }
+
+  async toggleQuestionFollow(id: string) {
+    return this.request<{ following: boolean }>(`/questions/${id}/follow`, {
       method: "POST",
     });
   }
 
-  // Bookmarks
-  async getBookmarks() {
-    return this.request<Post[]>("/bookmarks");
+  async getRelatedQuestions(id: string, limit?: number) {
+    const query = new URLSearchParams();
+    if (limit) query.append("limit", limit.toString());
+    return this.request<Question[]>(`/questions/${id}/related?${query.toString()}`);
   }
 
-  async toggleBookmark(postId: string) {
-    return this.request<{ bookmarked: boolean }>(`/posts/${postId}/bookmark`, {
+  // Answers
+  async getAnswers(questionId: string) {
+    return this.request<Answer[]>(`/questions/${questionId}/answers`);
+  }
+
+  async createAnswer(questionId: string, data: { body: string; isDraft?: boolean }) {
+    return this.request<Answer>(`/questions/${questionId}/answers`, {
       method: "POST",
+      body: JSON.stringify(data),
+    });
+  }
+
+  async updateAnswer(id: string, data: Partial<Answer>) {
+    return this.request<Answer>(`/answers/${id}`, {
+      method: "PATCH",
+      body: JSON.stringify(data),
+    });
+  }
+
+  async deleteAnswer(id: string) {
+    return this.request<void>(`/answers/${id}`, {
+      method: "DELETE",
+    });
+  }
+
+  async voteAnswer(id: string, voteType: "up" | "down") {
+    return this.request<{ voted: boolean; voteType: string | null }>(`/answers/${id}/vote`, {
+      method: "POST",
+      body: JSON.stringify({ voteType }),
     });
   }
 
   // Comments
-  async getComments(postId: string) {
-    return this.request<Comment[]>(`/posts/${postId}/comments`);
+  async getComments(answerId: string) {
+    return this.request<Comment[]>(`/answers/${answerId}/comments`);
   }
 
-  async createComment(postId: string, content: string, parentId?: string) {
-    return this.request<Comment>(`/posts/${postId}/comments`, {
+  async createComment(answerId: string, body: string, parentId?: string) {
+    return this.request<Comment>(`/answers/${answerId}/comments`, {
       method: "POST",
-      body: JSON.stringify({ content, parentId }),
+      body: JSON.stringify({ body, parentId }),
     });
+  }
+
+  // Search
+  async search(query: string, limit?: number) {
+    const params = new URLSearchParams();
+    params.append("q", query);
+    if (limit) params.append("limit", limit.toString());
+    return this.request<Question[]>(`/search?${params.toString()}`);
   }
 
   // Users
   async getUser(id: string) {
-    return this.request<User & { followersCount: number; followingCount: number; isFollowing: boolean }>(`/users/${id}`);
+    return this.request<User>(`/users/${id}`);
+  }
+
+  async updateUser(id: string, data: Partial<User>) {
+    return this.request<User>(`/users/${id}`, {
+      method: "PATCH",
+      body: JSON.stringify(data),
+    });
   }
 
   async toggleFollow(userId: string) {

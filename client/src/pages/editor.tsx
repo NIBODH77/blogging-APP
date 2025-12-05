@@ -1,148 +1,182 @@
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
-import { ArrowLeft, Loader2 } from "lucide-react";
+import { ArrowLeft, Loader2, X } from "lucide-react";
 import { Link, useLocation } from "wouter";
 import { useState } from "react";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "@/lib/api";
 import { useToast } from "@/hooks/use-toast";
+import { Badge } from "@/components/ui/badge";
+import { Card, CardContent } from "@/components/ui/card";
 
 export default function Editor() {
   const [, setLocation] = useLocation();
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const [title, setTitle] = useState("");
-  const [content, setContent] = useState("");
-  const [excerpt, setExcerpt] = useState("");
-  const [category, setCategory] = useState("");
+  const [body, setBody] = useState("");
+  const [selectedTopics, setSelectedTopics] = useState<string[]>([]);
 
-  const createPostMutation = useMutation({
-    mutationFn: (status: "draft" | "published") => 
-      api.createPost({
+  const { data: topics } = useQuery({
+    queryKey: ["topics"],
+    queryFn: () => api.getTopics({ limit: 20 }),
+  });
+
+  const createQuestionMutation = useMutation({
+    mutationFn: () => 
+      api.createQuestion({
         title,
-        content,
-        excerpt: excerpt || content.substring(0, 200),
-        category: category || undefined,
-        status,
-        readingTime: Math.ceil(content.split(/\s+/).length / 200),
+        body: body || undefined,
+        topicIds: selectedTopics,
       }),
-    onSuccess: (post, status) => {
-      queryClient.invalidateQueries({ queryKey: ["posts"] });
+    onSuccess: (question) => {
+      queryClient.invalidateQueries({ queryKey: ["questions"] });
+      queryClient.invalidateQueries({ queryKey: ["feed"] });
       toast({
-        title: status === "published" ? "Post published!" : "Draft saved!",
-        description: status === "published" ? "Your post is now live." : "Your draft has been saved.",
+        title: "Question posted!",
+        description: "Your question is now live.",
       });
-      setLocation("/");
+      setLocation(`/question/${question.slug}`);
     },
     onError: (error: any) => {
       toast({
         title: "Error",
-        description: error.message || "Failed to save post",
+        description: error.message || "Failed to post question",
         variant: "destructive",
       });
     },
   });
 
-  const handlePublish = () => {
+  const handleSubmit = () => {
     if (!title.trim()) {
       toast({
         title: "Title required",
-        description: "Please add a title to your post",
+        description: "Please add a question title",
         variant: "destructive",
       });
       return;
     }
-    if (!content.trim()) {
-      toast({
-        title: "Content required",
-        description: "Please add some content to your post",
-        variant: "destructive",
-      });
-      return;
-    }
-    createPostMutation.mutate("published");
+    createQuestionMutation.mutate();
   };
 
-  const handleSaveDraft = () => {
-    if (!title.trim() || !content.trim()) return;
-    createPostMutation.mutate("draft");
+  const toggleTopic = (topicId: string) => {
+    setSelectedTopics(prev => 
+      prev.includes(topicId) 
+        ? prev.filter(id => id !== topicId)
+        : [...prev, topicId]
+    );
   };
 
   return (
     <div className="min-h-screen bg-background flex flex-col">
-       {/* Editor Header */}
-       <header className="sticky top-0 z-50 bg-background/80 backdrop-blur-md border-b border-border px-4 h-16 flex items-center justify-between max-w-screen-xl mx-auto w-full">
-          <div className="flex items-center gap-4">
-             <Link href="/">
-               <Button variant="ghost" size="icon" className="rounded-full" data-testid="button-back">
-                 <ArrowLeft className="w-5 h-5" />
-               </Button>
-             </Link>
-             <span className="text-sm text-muted-foreground hidden md:inline-block">New Post</span>
-          </div>
-          <div className="flex items-center gap-3">
-             <Button 
-               variant="ghost" 
-               size="sm" 
-               onClick={handleSaveDraft}
-               disabled={!title.trim() || !content.trim() || createPostMutation.isPending}
-               data-testid="button-save-draft"
-             >
-                {createPostMutation.isPending ? "Saving..." : "Save Draft"}
-             </Button>
-             <Button 
-               size="sm" 
-               className="rounded-full px-6 bg-green-600 hover:bg-green-700 text-white"
-               onClick={handlePublish}
-               disabled={createPostMutation.isPending}
-               data-testid="button-publish"
-             >
-                {createPostMutation.isPending && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
-                Publish
-             </Button>
-          </div>
-       </header>
+      <header className="sticky top-0 z-50 bg-background/80 backdrop-blur-md border-b border-border px-4 h-16 flex items-center justify-between max-w-screen-xl mx-auto w-full">
+        <div className="flex items-center gap-4">
+          <Link href="/">
+            <Button variant="ghost" size="icon" className="rounded-full" data-testid="button-back">
+              <ArrowLeft className="w-5 h-5" />
+            </Button>
+          </Link>
+          <span className="text-sm font-medium">Ask a Question</span>
+        </div>
+        <Button 
+          size="sm" 
+          className="rounded-full px-6"
+          onClick={handleSubmit}
+          disabled={createQuestionMutation.isPending || !title.trim()}
+          data-testid="button-submit"
+        >
+          {createQuestionMutation.isPending && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
+          Post Question
+        </Button>
+      </header>
 
-       <main className="flex-1 w-full max-w-3xl mx-auto px-4 py-12 animate-in fade-in duration-500">
-          <div className="space-y-6">
-             <Input 
-                type="text" 
-                placeholder="Title" 
-                value={title}
-                onChange={(e) => setTitle(e.target.value)}
-                className="w-full bg-transparent text-4xl md:text-5xl font-serif font-bold placeholder:text-muted-foreground/50 border-0 focus-visible:ring-0 px-0"
-                data-testid="input-title"
-             />
-
-             <div className="flex gap-4">
-                <Input 
-                  type="text" 
-                  placeholder="Brief excerpt (optional)" 
-                  value={excerpt}
-                  onChange={(e) => setExcerpt(e.target.value)}
-                  className="flex-1"
-                  data-testid="input-excerpt"
-                />
-                <Input 
-                  type="text" 
-                  placeholder="Category (optional)" 
-                  value={category}
-                  onChange={(e) => setCategory(e.target.value)}
-                  className="w-40"
-                  data-testid="input-category"
-                />
-             </div>
-             
-             <Textarea
-                placeholder="Tell your story..."
-                value={content}
-                onChange={(e) => setContent(e.target.value)}
-                className="min-h-[50vh] text-lg font-serif leading-relaxed resize-none border-0 focus-visible:ring-0 px-0"
-                data-testid="textarea-content"
-             />
+      <main className="flex-1 w-full max-w-3xl mx-auto px-4 py-8 animate-in fade-in duration-500">
+        <div className="space-y-6">
+          <div>
+            <label className="text-sm font-medium text-muted-foreground mb-2 block">
+              Your Question
+            </label>
+            <Input 
+              type="text" 
+              placeholder="Start your question with 'What', 'How', 'Why'..." 
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              className="w-full text-xl font-medium"
+              data-testid="input-title"
+            />
           </div>
-       </main>
+
+          <div>
+            <label className="text-sm font-medium text-muted-foreground mb-2 block">
+              Add details (optional)
+            </label>
+            <Textarea
+              placeholder="Provide more context or background information..."
+              value={body}
+              onChange={(e) => setBody(e.target.value)}
+              className="min-h-[200px] resize-none"
+              data-testid="textarea-body"
+            />
+          </div>
+
+          <div>
+            <label className="text-sm font-medium text-muted-foreground mb-2 block">
+              Add Topics (helps others find your question)
+            </label>
+            
+            {selectedTopics.length > 0 && (
+              <div className="flex flex-wrap gap-2 mb-3">
+                {selectedTopics.map(topicId => {
+                  const topic = topics?.find(t => t.id === topicId);
+                  return topic ? (
+                    <Badge key={topicId} variant="default" className="flex items-center gap-1">
+                      {topic.name}
+                      <X 
+                        className="h-3 w-3 cursor-pointer" 
+                        onClick={() => toggleTopic(topicId)}
+                      />
+                    </Badge>
+                  ) : null;
+                })}
+              </div>
+            )}
+
+            <Card>
+              <CardContent className="p-3">
+                <div className="flex flex-wrap gap-2">
+                  {topics?.filter(t => !selectedTopics.includes(t.id)).map(topic => (
+                    <Badge 
+                      key={topic.id} 
+                      variant="outline" 
+                      className="cursor-pointer hover:bg-secondary"
+                      onClick={() => toggleTopic(topic.id)}
+                      data-testid={`button-add-topic-${topic.id}`}
+                    >
+                      + {topic.name}
+                    </Badge>
+                  ))}
+                  {(!topics || topics.length === 0) && (
+                    <p className="text-sm text-muted-foreground">No topics available yet.</p>
+                  )}
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+
+          <Card className="bg-muted/50">
+            <CardContent className="p-4">
+              <h4 className="font-medium mb-2">Tips for getting good answers:</h4>
+              <ul className="text-sm text-muted-foreground space-y-1 list-disc list-inside">
+                <li>Be specific and clear about what you want to know</li>
+                <li>Provide relevant context and background</li>
+                <li>Check if your question has been asked before</li>
+                <li>Add relevant topics to reach the right audience</li>
+              </ul>
+            </CardContent>
+          </Card>
+        </div>
+      </main>
     </div>
   );
 }

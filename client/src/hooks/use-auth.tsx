@@ -62,7 +62,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setUser(userData);
       toast({
         title: "Account created!",
-        description: `Welcome to Lumina, ${userData.displayName}`,
+        description: `Welcome to Quora, ${userData.displayName}`,
       });
     } catch (error: any) {
       toast({
