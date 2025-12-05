@@ -4,18 +4,20 @@ import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useAuth } from "@/hooks/use-auth";
+import { useEffect } from "react";
 
 export function Layout({ children }: { children: React.ReactNode }) {
   const [location, setLocation] = useLocation();
   const { user, isAuthenticated, logout, loading } = useAuth();
 
+  useEffect(() => {
+    if (!isAuthenticated && !loading && location !== "/auth") {
+      setLocation("/auth");
+    }
+  }, [isAuthenticated, loading, location, setLocation]);
+
   if (loading) {
     return <div className="min-h-screen flex items-center justify-center"><div className="text-muted-foreground">Loading...</div></div>;
-  }
-
-  if (!isAuthenticated && location !== "/auth") {
-    setLocation("/auth");
-    return null;
   }
 
   if (!isAuthenticated) {
